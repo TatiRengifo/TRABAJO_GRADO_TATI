@@ -1,0 +1,547 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[letterpaper,left=3cm,right=3cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage[hyphens,spaces]{url}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{hdr}{HTML}{D9E2F3}
+
+% --- Párrafos: justificados, sin sangría, interlineado ~1,15 como el original ---
+\linespread{1.1}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\emergencystretch}{2em}
+\urlstyle{same}
+
+% --- Títulos ---
+\titleformat{\section}{\fontsize{13}{15.6}\bfseries\selectfont}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{15pt}{6pt}
+\titleformat{\subsection}{\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{11pt}{5pt}
+\titleformat{\subsubsection}{\bfseries\itshape}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\subsubsection}{0pt}{8pt}{4pt}
+
+% --- Leyendas de tablas (arriba, negrita, 11 pt) ---
+\captionsetup{font={bf,small},labelsep=period,justification=raggedright,singlelinecheck=false,skip=4pt}
+
+% --- Tablas ---
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt}
+\newcommand{\tsA}{\fontsize{9}{11}\selectfont}
+\newcommand{\tsB}{\fontsize{10}{12}\selectfont}
+\newcommand{\g}{\cellcolor[HTML]{2F5597}}
+\newcommand{\fuente}[1]{{\fontsize{10}{12}\selectfont\itshape #1\par}}
+\setlist[itemize]{leftmargin=1.2em,itemsep=0pt,topsep=0pt,parsep=0pt}
+
+\begin{document}
+\raggedbottom
+
+% =========================== PORTADA ===========================
+\begin{center}
+\linespread{1.25}\selectfont
+\vspace*{30pt}
+{\fontsize{14}{17}\bfseries UNIVERSIDAD DEL VALLE\par}
+\vspace{6pt}
+Facultad de Ingeniería\par
+\vspace{6pt}
+Programa Académico de Ingeniería de Sistemas\par
+\vspace{45pt}
+{\fontsize{14}{17}\bfseries PROPUESTA DE TRABAJO DE GRADO\par}
+\vspace{10pt}
+{\fontsize{14}{17}\bfseries Desarrollo de una aplicación web para la digitalización y supervisión remota en tiempo real del registro horario de las variables de operación de la PCH Río Frío 1\par}
+\vspace{45pt}
+\textbf{Autora}\par
+\vspace{6pt}
+Yulieth Tatiana Rengifo Rengifo\par
+\vspace{18pt}
+\textbf{Director}\par
+\vspace{6pt}
+Héctor Fabio Ocampo Arbelaez\par
+\vspace{45pt}
+\textbf{2026}\par
+\end{center}
+\newpage
+
+% =========================== RESUMEN ===========================
+Desarrollo de una aplicación web para la digitalización y supervisión remota en tiempo real del registro horario de las variables de operación de la PCH Río Frío 1
+
+\textbf{Resumen}\nopagebreak
+
+\begin{sloppypar}
+\textbf{Introducción.} La PCH Río Frío 1 opera 24/7 y su personal de turno registra manualmente, cada hora, más de 40 variables de operación en una plantilla de Excel local; a las 00:00 debe consolidar a mano el reporte diario para la gerencia de ingeniería. Este proceso retrasa la disponibilidad de la información, favorece errores de digitación y de cálculo y limita la trazabilidad. \textbf{Métodos.} Se propone un desarrollo aplicado de software (TRL 2 a 5) con un enfoque ágil (Scrum adaptado y tablero Kanban): análisis del proceso y de la plantilla, diseño de un modelo de datos relacional con reglas de validación, construcción de una aplicación web y validación con datos históricos, el operador y el ingeniero encargado. \textbf{Resultados esperados.} Un prototipo funcional, validado en entorno pertinente, que registre las variables con validación y trazabilidad, las muestre en un dashboard en tiempo real con histórico y tendencias, y genere automáticamente el reporte diario de las 00:00. \textbf{Discusión.} La solución actúa únicamente sobre la capa de información, sin intervenir equipos de la planta, y deja sentadas las bases para una futura integración de alertas externas y de adquisición automática de datos.
+\end{sloppypar}
+
+\textbf{Abstract}\nopagebreak
+
+\begin{sloppypar}
+\textbf{Introduction.} The Río Frío 1 small hydropower plant (PCH) operates 24/7, and its shift staff manually record more than 40 operating variables every hour in a local Excel template; at 00:00 they must consolidate the daily report for the engineering management by hand. This process delays access to information, favors data-entry and calculation errors, and limits traceability. \textbf{Methods.} An applied software development project (TRL 2 to 5) is proposed, following an agile approach (adapted Scrum and a Kanban board): analysis of the process and the template, design of a relational data model with validation rules, development of a web application, and validation with historical data, the operator and the responsible engineer. \textbf{Expected results.} A functional prototype, validated in a relevant environment, that records the variables with validation and traceability, displays them on a real-time dashboard with history and trends, and automatically generates the 00:00 daily report. \textbf{Discussion.} The solution acts only on the information layer, without intervening in plant equipment, and lays the groundwork for future integration of external alerts and automatic data acquisition.
+\end{sloppypar}
+
+\textbf{Palabras clave}\nopagebreak
+
+Generación hidroeléctrica (Hydroelectric power generation), sistemas en tiempo real (Real-time systems), monitoreo remoto (Remote monitoring), bases de datos relacionales (Relational databases), gestión de la información (Information management), recolección de datos (Data collection).
+
+% =========================== 1. INTRODUCCIÓN ===========================
+\section{Introducción}
+
+La transformación digital en el sector de generación hidroeléctrica no implica reemplazar la infraestructura electromecánica, sino optimizar el flujo de información que esta produce. La literatura reciente presenta la digitalización de las centrales hidroeléctricas como un camino para mejorar la supervisión operativa y la accesibilidad de los datos, apoyado en el monitoreo en tiempo real y en el análisis de la información de la planta [1]. En esa misma línea, propuestas como el marco arquitectónico D-HYDROFLEX plantean conjuntos de herramientas digitales para modernizar centrales existentes y conectarlas con aplicaciones de monitoreo y apoyo a la decisión [2].
+
+En la PCH Río Frío 1, a pesar de contar con operación continua 24/7, el sistema de información sigue siendo una plantilla Excel local. Esto crea una brecha entre el dato que se captura en campo y la información que necesita el ingeniero para decidir. Este proyecto, desde la óptica de la ingeniería de sistemas, propone cerrar esa brecha mediante el desarrollo de una solución de software que automatice el ciclo completo: captura, almacenamiento, visualización y reporte.
+
+Este documento presenta la propuesta de trabajo de grado así: el planteamiento del problema (descripción, definición y formulación) y su justificación (sección 2), el marco de referencia con el estado del arte y los antecedentes (sección 3), el alcance, los objetivos y los resultados esperados (sección 4), las metodologías (sección 5), el programa de hitos (sección 6), el presupuesto (sección 7) y la valoración preliminar del impacto ambiental (sección 8).
+
+% =========================== 2. PLANTEAMIENTO ===========================
+\section{Planteamiento del problema}
+
+\subsection{Descripción del problema}
+
+La hidroelectricidad es la base del sistema eléctrico colombiano: a 31 de diciembre de 2025, la generación hidráulica aportaba el 62,8~\% de la capacidad efectiva neta del Sistema Interconectado Nacional (13.209 MW), según las cifras de XM [3]. Dentro de ese parque, la regulación de la CREG denomina pequeñas centrales hidroeléctricas (PCH) a los proyectos de hasta 20 MW [4]. La PCH Río Frío 1 pertenece a este grupo y opera de forma continua, las 24 horas del día y los 7 días de la semana, con personal de turno.
+
+Ubicada sobre la vía Río Frío--Trujillo, la Pequeña Central Hidroeléctrica (PCH) es propiedad de GRUPO LUZ Y FUERZA. Cuenta con dos unidades de generación, cada una con una capacidad de 700 kW, para una capacidad instalada total de 1.400 kW.
+
+El seguimiento de la operación se hace con la plantilla de Excel “Datos\_Diarios\_Río\_Frío\_1”, que reside en un equipo de la planta. Cada hora, el operador de turno transcribe a la plantilla más de 40 variables críticas (potencia, tensiones, corrientes, temperaturas del generador y de los cojinetes, presión de la HPU y nivel del tanque de carga, entre otras): cada fila representa una hora (01:00 -- 23:00) y cada columna una variable. Esto equivale a más de 960 valores digitados al día (40 variables $\times$ 24 horas) y a más de 350.000 al año, sin una regla que verifique el tipo, el rango o la completitud del dato en el momento de la captura. Al finalizar el día, a las 00:00, el operador debe además calcular los promedios, mínimos y máximos de cada variable y de las fronteras de generación por cada unidad e generación (más de 120 valores) y la generación total del día, y enviar el informe diario a la gerencia de ingeniería, este proceso toma alrededor de una hora y es responsabilidad del operador que se encuentre de turno a las 00:00.
+
+Este esquema tiene consecuencias sobre la oportunidad y la calidad de la información. La primera es el retraso: como el informe se consolida a las 00:00, una lectura registrada a la 01:00 llega a la gerencia en el informe diario hasta 23 horas después y, para conocer el estado de la planta en otro momento (por ejemplo, a las 03:00 a.~m.), el ingeniero encargado debe llamar o comunicarse con el operador, porque el archivo reside en la planta y no es accesible de forma remota. La segunda es la calidad de los datos: la investigación sobre errores humanos en hojas de cálculo reporta que todos los estudios empíricos han hallado errores con frecuencias poco aceptables y que las tasas de error por celda se ubican típicamente entre el 1~\% y el 5~\% [5]. Aunque esas cifras no provienen de la PCH, sirven de referencia: con más de 960 digitaciones diarias y más de 120 cálculos manuales al cierre del día, es probable que se presenten errores que ninguna regla de validación advierte.
+
+La tercera consecuencia es la pérdida de trazabilidad y de histórico. La plantilla no deja constancia de quién diligenció cada dato ni cuándo lo hizo o si hubo alguna modificación luego  de ser digitado, y los archivos diarios no se concentran en un repositorio que permita consultar, comparar días o analizar tendencias. Estos problemas del registro manual (errores de registro, búsquedas lentas y riesgo de pérdida o de acceso no autorizado a los registros) han sido reportados en otras plantas de generación, que los han atendido con bitácoras digitales con usuarios por rol y mecanismos de revisión [6].
+
+Por último, la detección de condiciones anormales depende de que el operador las advierta y las comunique. La vibración de los grupos hidráulicos, por ejemplo, cuenta con una norma específica (ISO 20816-5), según la cual su medición sirve tanto para prevenir daños por magnitudes excesivas como para monitorear cambios en el comportamiento vibratorio con fines de diagnóstico y pronóstico [7]. En la bitácora actual no hay límites configurados ni gráficas de tendencia que permitan ver esos cambios: un valor cercano a su límite solo se atiende si el operador lo nota y lo comunica por llamada o mensaje. La Figura 1 sintetiza las causas y los efectos del problema.
+
+\begin{center}
+\includegraphics[width=\textwidth]{figuras/figura1_arbol_de_problemas.png}
+\end{center}
+\vspace{-6pt}
+\fuente{Fuente: elaboración propia a partir del proceso actual de la PCH Río Frío 1.}
+
+\subsection{Definición y formulación del problema}
+
+El problema central es la ausencia de un sistema de información que conecte, de forma inmediata y confiable, el registro de operación que se hace en campo con la supervisión de ingeniería. Esta situación tiene tres causas principales: (i) el uso de una plantilla de Excel local como único medio de registro; (ii) la captura manual, cada hora, de más de 40 variables sin reglas de validación; y (iii) la consolidación manual, a las 00:00, de promedios, mínimos, máximos y generación total del día.
+
+Como consecuencia, la información llega con retraso al ingeniero encargado; aumenta el riesgo de errores de digitación y de cálculo; se pierde la trazabilidad (no queda constancia confiable de quién registró cada dato ni cuándo); no existe un histórico centralizado que permita analizar tendencias; y la detección de condiciones anormales en temperaturas de cojinetes, vibraciones o presión de la HPU depende de que el operador la advierta y la comunique por llamada o mensaje.
+
+Desde la ingeniería de sistemas, se trata de un problema de captura, almacenamiento, disponibilidad y explotación de datos. No exige intervenir equipos ni sistemas de control de la planta, sino diseñar e implementar una capa de software que reemplace el flujo manual actual por uno digital, validado y accesible de manera remota.
+
+En consecuencia, el problema que aborda este trabajo se define así: la PCH Río Frío 1 carece de una herramienta de software que permita registrar de manera validada las variables horarias de operación, almacenarlas en un repositorio centralizado, consultarlas en tiempo real desde cualquier dispositivo y generar automáticamente el reporte diario de las 00:00.
+
+Con base en lo anterior, la pregunta que orienta este trabajo es: ¿Cómo digitalizar el registro manual horario de las más de 40 variables de operación de la PCH Río Frío 1 para que el ingeniero encargado pueda supervisarlas de forma remota y en tiempo real, sin depender de la consolidación manual del reporte diario de las 00:00?
+
+\subsection{Justificación}
+
+La solución propuesta es pertinente porque transforma un dato que hoy está aislado en un archivo local en información disponible, validada y trazable para quien supervisa la planta. Su valor no depende de reemplazar equipos, sino de reducir el tiempo entre el registro del dato y su uso, y de disminuir el esfuerzo manual y los errores asociados al reporte diario.
+
+El proyecto se alinea con dos Objetivos de Desarrollo Sostenible [8]: el \textbf{ODS 7} (energía asequible y no contaminante), al apoyar la operación eficiente de una central de generación renovable, y el \textbf{ODS 9} (industria, innovación e infraestructura), al modernizar tecnológicamente una infraestructura existente mediante una solución de bajo costo.
+
+% =========================== 3. MARCO DE REFERENCIA ===========================
+\section{Marco de referencia}
+
+\subsection{Marco teórico}
+
+\textbf{Pequeñas centrales hidroeléctricas.} En Colombia, la regulación de la CREG considera pequeña central hidroeléctrica (PCH) a un proyecto hidroeléctrico con capacidad instalada de hasta 20 MW [4]. La PCH Río Frío 1 pertenece a este tipo de instalaciones, cuya operación continua depende de la información que el personal de turno registra y reporta a la ingeniería.
+
+\textbf{Bitácora de operación y reporte diario.} La bitácora horaria reúne las variables eléctricas, térmicas, mecánicas e hidráulicas que permiten juzgar el estado de la planta, y el reporte diario las resume mediante promedios, mínimos, máximos y generación total. La guía IEEE Std 1249 (IEC 62270) sobre sistemas de control basados en computador para centrales hidroeléctricas trata, entre otros temas, la adquisición de datos, la integridad de los datos y la generación de reportes como funciones propias de la automatización de estas plantas [9]. El presente proyecto no reemplaza el sistema de control de la central; toma esas funciones de información como referencia para el nivel de la bitácora manual, que hoy no cuenta con ellas.
+
+\textbf{Digitalización de bitácoras.} Las experiencias de digitalización de bitácoras en plantas de generación señalan problemas del registro en papel, como errores por mala caligrafía, búsquedas lentas y riesgo de pérdida o acceso no autorizado a los registros. Como respuesta, se han implementado bitácoras digitales con usuarios individuales por rol, que aportan responsabilidad y trazabilidad, y con mecanismos de revisión de lo registrado [6]. Estos elementos (identificación del usuario, validación y revisión) son coherentes con las causas del problema identificadas en la PCH Río Frío 1.
+
+\textbf{Aplicación web, base de datos relacional y dashboard.} Una aplicación web permite acceder a un sistema desde cualquier dispositivo con navegador y conexión a internet, sin instalar software en cada equipo. Una base de datos relacional organiza la información en tablas relacionadas y permite aplicar restricciones de integridad, consultar el histórico y calcular agregados como promedios, mínimos y máximos. Un dashboard presenta esos datos mediante indicadores y gráficas de tendencia para facilitar la supervisión. Para que el tablero refleje los registros apenas se guardan, existen mecanismos de comunicación bidireccional entre navegador y servidor, como el protocolo WebSocket, estandarizado por la IETF [10]. La selección de las tecnologías específicas hará parte de la etapa de diseño.
+
+\textbf{Teoría de sistemas y teoría de las restricciones (TOC).} La planta y su bitácora pueden entenderse como un sistema de información con entradas (lecturas del operador), procesos (validación, almacenamiento y consolidación), salidas (reportes y gráficas) y retroalimentación (decisiones del ingeniero). La TOC sostiene que el desempeño de un sistema está limitado por su restricción más crítica y que mejorarlo exige identificarla y explotarla antes de optimizar el resto [11]. Aquí la restricción no está en el equipo electromecánico, sino en el flujo de información: el registro vive en un archivo local y se consolida a mano. Por eso el proyecto concentra el esfuerzo en ese punto.
+
+\textbf{Calidad de datos.} El modelo de calidad de datos ISO/IEC 25012 define características como exactitud, completitud, consistencia, credibilidad, actualidad y trazabilidad [12]. Estas características orientan el diseño de las reglas de validación, del registro de usuario con sello de fecha y hora y de los criterios con que se evaluará el prototipo.
+
+\subsection{Estado del arte}
+
+La revisión preliminar de literatura reciente (2021--2026) se organizó en tres líneas relacionadas con el problema.
+
+\textbf{Digitalización de centrales hidroeléctricas.} Las revisiones y propuestas arquitectónicas recientes plantean la digitalización como vía para mejorar la supervisión y modernizar centrales existentes con monitoreo en tiempo real y aplicaciones de apoyo a la decisión [1], [2]. Estas propuestas se formulan a nivel de marcos tecnológicos y de arquitectura; su aplicación a una PCH que todavía registra manualmente sus variables exige adaptación y no se desarrolla en ellas.
+
+\textbf{Monitoreo con IoT en pequeñas hidroeléctricas.} Trabajos recientes integran sensores, microcontroladores y plataformas móviles o web para el monitoreo en tiempo real de sistemas de pequeña escala; por ejemplo, un sistema portátil basado en ESP32 con sensores de caudal, tensión y corriente que presenta los datos en una plataforma móvil [13]. Estos enfoques dependen de instalar sensores y se validan sobre prototipos, un contexto distinto al de una PCH en operación con personal de turno.
+
+\textbf{Bitácoras electrónicas en plantas de generación.} La sustitución del registro en papel u hojas de cálculo por bitácoras digitales con usuarios por rol y mecanismos de revisión se reporta como una vía para ganar trazabilidad y acceso a la información [6]. Además, existen soluciones comerciales de bitácora web para plantas de generación (sección 3.3).
+
+\textbf{Brechas identificadas.} (i) La literatura reciente se concentra en la instrumentación automática (sensores, IoT, SCADA) y en plataformas comerciales; en la búsqueda realizada hay poca evidencia de soluciones ligeras para PCH existentes que aún capturan manualmente sus variables y necesitan digitalizarlas sin intervenir los equipos. (ii) Las bitácoras digitales comerciales son de propósito general y no reproducen la estructura de la plantilla de una planta específica ni el cálculo de su reporte diario. (iii) En el contexto colombiano, los trabajos consultados sobre PCH se centran en instrumentar variables puntuales (por ejemplo, el nivel de agua) y no en el flujo de información de la bitácora de operación. Estas brechas delimitan el espacio en que se ubica este proyecto.
+
+\subsection{Antecedentes}
+
+Se analizaron proyectos similares en contextos similares (plantas de generación, pequeñas hidroeléctricas y bitácoras digitales). La Tabla 3 compara sus ventajas y limitaciones frente a esta propuesta y permite contrastar las brechas identificadas en la sección 3.2.
+
+{\tsA
+\begin{longtable}{|p{2.875cm}|p{4.022cm}|p{3.934cm}|p{3.913cm}|}
+\caption{Comparación de antecedentes}\\
+\hline
+\rowcolor{hdr} \textbf{Antecedente} & \textbf{Qué hace} & \textbf{Pro} & \textbf{Contra} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{hdr} \textbf{Antecedente} & \textbf{Qué hace} & \textbf{Pro} & \textbf{Contra} \\ \hline
+\endhead
+Villacob et al. (2024), ITM, PCH Yeguas, Colombia [14] & Monitoreo del nivel del tanque de carga con sensor ultrasónico, transmisión inalámbrica a casa de máquinas, display y alarmas. & Implementado en una PCH colombiana; reporta un aumento de 1,43~\% en la generación mensual; alerta inmediata al operador. & Mide una sola variable; requiere hardware en campo; visualización local, sin histórico centralizado ni acceso remoto web. \\ \hline
+Chanekar (2024), GMR Warora [6] & Digitalización de bitácoras operativas con usuarios por rol, trazabilidad y revisión. & Ataca directamente el problema del registro manual; mejora la trazabilidad y la búsqueda. & Planta de otro tipo y escala; es una presentación, sin código ni arquitectura reutilizable; no se detalla dashboard en tiempo real. \\ \hline
+Hexagon, j5 Operations Logbook, caso Calpine [15] & Bitácora electrónica web para 12 sitios, con reporte diario enviado por correo. & Producto maduro; centraliza múltiples plantas; reporte diario automático. & Solución comercial de propósito general, orientada a operadores con varias plantas; requiere licenciamiento y adaptación a la plantilla de la PCH. \\ \hline
+Voith, Hydro Pocket (2022) [16] & Aplicación en la nube para monitorear, analizar y gestionar pequeñas y medianas hidroeléctricas con datos en tiempo real en dispositivos móviles. & Pensada para pequeñas centrales; acceso móvil y dashboards. & Solución comercial con dependencia del proveedor; parte de datos de planta en tiempo real, no de digitalizar una bitácora manual. \\ \hline
+Pham y Pham (2024), Oulu UAS, planta en Vietnam [17] & Aplicación web con dashboards que automatiza cálculos y reportes de producción. & Dashboard web; automatiza cálculos y reportes; reduce horas de trabajo operativo. & Los datos llegan por APIs, no por captura manual; se centra en la programación de generación e ingresos; evidencia limitada (tesis, prueba de un mes). \\ \hline
+Porras Aguirre et al. (2025), Instituto Tecnológico de Puebla (TecNM), CFE zona de transmisión Puebla--Tlaxcala, México [24] & Bitácora web alterna para registrar de forma electrónica las solicitudes de licencias y maniobras de la zona de operación, con autenticación por usuario y niveles de permisos. & Aplicación web en una instalación eléctrica en operación; desarrollo ágil con validación por usuarios; reporta una reducción del 50~\% en los tiempos de captura y mejor trazabilidad. & Registra solicitudes de licencias, no variables horarias de operación; sin dashboard de tendencias ni reporte diario consolidado; validación con pocos usuarios. \\ \hline
+Lasso Mantilla (2025), Universidad Industrial de Santander, planta La Fazenda (Aliar S.A.), Colombia [25] & Reemplaza los formatos físicos de control de calidad por un sistema digital centralizado, con captura en dispositivos electrónicos en planta y consulta de la trazabilidad en tiempo real. & Caso colombiano de digitalización de registros manuales de planta; reporta eliminación de tiempos de transcripción, menos errores de registro y detección más ágil de no conformidades. & Sector agroindustrial y registros de control de calidad, no variables de operación de una central de generación; evidencia limitada al trabajo de grado. \\ \hline
+Canella y Carletto (2011), INFN -- Laboratori Nazionali di Legnaro, Italia [26] & Bitácora electrónica web (MySQL y PHP) que sustituye los registros en papel de aceleradores de partículas, con registros diarios y horarios por turno. & Estructura cercana a la propuesta: registro horario por operador en base de datos relacional, tres niveles de privilegio, bloqueo automático de registros anteriores y réplica uno a uno de la bitácora en papel en uno de los aceleradores. & Instalación científica, no una central de generación; describe captura y consulta, sin dashboard de tendencias ni reporte diario automático; publicación de 2011. \\ \hline
+Uchiyama et al. (2017), RIKEN Nishina Center, Japón [27] & Sistema web de bitácora operacional (PostgreSQL) para el acelerador RIBF; registra de forma automática más de 3.000 puntos del sistema de control, con consulta por rango de tiempo y por equipo. & Operación sostenida desde 2013 sin problemas graves; histórico consultable en la web, que permite comparar parámetros pasados con los actuales y analizar la causa de desviaciones. & Los datos entran automáticamente desde el sistema de control, no por captura manual; contexto de acelerador de partículas; mantiene cuadernos en papel y wiki para los comentarios. \\ \hline
+\end{longtable}
+}
+
+\textbf{Reflexión sobre la redundancia.} El proyecto comparte componentes con estos antecedentes, pero no es redundante en lo esencial: ninguno combina a la vez (a) la captura manual validada de las variables propias de la plantilla de la PCH, (b) un dashboard en tiempo real con histórico y (c) el reporte diario automatizado con los cálculos de la planta, en una solución ligera, de bajo costo y sin intervenir equipos. Para evitar la redundancia, la propuesta: (1) no replica el monitoreo por sensores, ya cubierto por [14], [16] y [17], y se concentra en digitalizar el registro manual existente; (2) no pretende ser una bitácora genérica como [15], sino modelar la plantilla de la PCH; y (3) adopta de [6] y [15] las prácticas de usuarios por rol, trazabilidad y reporte diario, y de [17] la idea de un dashboard web, adaptadas a una planta pequeña con recursos limitados.
+
+\subsection{Marco conceptual}
+
+El área de negocio es la operación y supervisión de una PCH. Se incluyen solo los conceptos que estructuran la solución, sin pretender un glosario. La \textbf{bitácora horaria} es el registro, hora a hora, de las variables de operación, agrupadas en eléctricas (potencia, tensiones, corrientes), térmicas (temperaturas de generador y cojinetes), hidráulicas (presión de la HPU, nivel del tanque de carga). El \textbf{reporte diario} resume esas variables al cierre del día mediante promedios, mínimos, máximos y generación total. Intervienen dos roles: el \textbf{operador de turno}, que captura los datos y el \textbf{ingeniero encargado}, que supervisa y consulta.
+
+% =========================== 4. ALCANCE ===========================
+\section{Alcance del proyecto}
+
+\subsection{Declaración del alcance}
+
+El proyecto entregará un prototipo funcional de aplicación web que reemplace la plantilla de Excel en el registro horario y en el reporte diario de la PCH Río Frío 1, con los límites que muestra la Tabla 4. La Figura 2 presenta el árbol de objetivos, que invierte el árbol de problemas: las causas se convierten en medios y los efectos en fines.
+
+{\tsB
+\begin{longtable}{|p{7.583cm}|p{7.583cm}|}
+\caption{Dentro y fuera del alcance}\\
+\hline
+\rowcolor{hdr} \textbf{Dentro del alcance} & \textbf{Fuera del alcance} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{hdr} \textbf{Dentro del alcance} & \textbf{Fuera del alcance} \\ \hline
+\endhead
+\setlength{\parskip}{3pt}
+\begin{itemize}
+\item Levantamiento de requisitos a partir de la plantilla “Datos\_Diarios\_Río\_Frío\_1” y de entrevistas con operador e ingeniero.
+\item Modelo de datos relacional y reglas de validación (tipo, rango y obligatoriedad) de las más de 40 variables.
+\item Formulario web de captura horaria con autenticación por usuario y rol, y registro de fecha y hora.
+\item Dashboard en tiempo real con histórico por fecha, gráficas de tendencia y marcado visual de valores fuera de límites.
+\item Generación automática, a las 00:00, del reporte diario (promedios, mínimos, máximos y generación total).
+\item Carga de datos históricos de la plantilla para pruebas.
+\item Validación con operador e ingeniero; documentación técnica y guía básica de uso.
+\item Analítica predictiva.
+\end{itemize}
+&
+\begin{itemize}
+\item Conexión con sensores, PLC o SCADA, o cualquier intervención sobre equipos y sistemas de control.
+\item Notificación externa de alarmas (correo, mensajes o llamadas).
+\item Otras plantas u otros reportes distintos del diario.
+\item Aplicación móvil nativa (se accede desde el navegador).
+\item Mantenimiento predictivo.
+\item Operación y soporte en producción posteriores al trabajo de grado.
+\end{itemize} \\ \hline
+\end{longtable}
+}
+
+\begin{center}
+\includegraphics[width=\textwidth]{figuras/figura2_arbol_de_objetivos.png}
+\end{center}
+\vspace{-6pt}
+\fuente{Fuente: elaboración propia.}
+
+\subsection{Objetivos}
+
+\subsubsection{Objetivo general}
+
+Construir una aplicación web que digitalice el registro horario de las variables de operación de la PCH Río Frío 1 y permita su supervisión remota en tiempo real.
+
+\subsubsection{Objetivos específicos}
+
+\begin{enumerate}[label=\arabic*.,leftmargin=*,itemsep=4pt,topsep=2pt,parsep=0pt]
+\item Definir los requisitos funcionales y no funcionales, el modelo de datos relacional y las reglas de validación de las más de 40 variables de operación.
+\item Desarrollar un prototipo funcional de la aplicación web a partir de los requisitos y el diseño establecidos.
+\item Evaluar el prototipo con datos históricos de la plantilla actual y con la participación del operador y del ingeniero encargado, frente al proceso manual vigente.
+\end{enumerate}
+
+La Tabla 3 asocia cada objetivo con su nivel de Bloom y con los criterios con que se verificará. Las metas numéricas son propuestas y se ajustarán con el director.
+
+{\tsB
+\begin{longtable}{|p{1.553cm}|p{2.435cm}|p{10.967cm}|}
+\caption{Nivel de Bloom y criterios de verificación de los objetivos específicos}\\
+\hline
+\rowcolor{hdr} \textbf{Objetivo} & \textbf{Nivel (Bloom)} & \textbf{Criterio medible (meta propuesta)} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{hdr} \textbf{Objetivo} & \textbf{Nivel (Bloom)} & \textbf{Criterio medible (meta propuesta)} \\ \hline
+\endhead
+OE1 & Análisis & Tres entregables, verificables por separado: (a) documento de requisitos funcionales y no funcionales aprobado por el director y el ingeniero encargado; (b) modelo de datos relacional que cubre el 100~\% de las variables de la plantilla; (c) una regla de validación (tipo, rango y obligatoriedad) documentada para cada variable, a partir de los límites operativos entregados por la PCH. \\ \hline
+OE2 & Aplicación & Prototipo con formulario, dashboard y reporte; un valor guardado se visualiza en el dashboard en un máximo de 15 segundos; el reporte se genera a las 00:00 sin intervención manual. \\ \hline
+OE3 & Evaluación & El reporte automático coincide con el cálculo manual en una muestra de al menos 7 días de registros históricos; prueba de aceptación con operador e ingeniero, con observaciones documentadas. \\ \hline
+\end{longtable}
+}
+
+\subsubsection{Restricciones y supuestos}
+
+\textbf{Restricciones}\nopagebreak
+
+\begin{itemize}[itemsep=3pt,topsep=2pt]
+\item El proyecto no interviene equipos, sensores ni sistemas de control de la planta: los datos continúan ingresándose manualmente por el operador de turno, ahora mediante la aplicación.
+\item El alcance se limita a la bitácora horaria y al reporte diario de la PCH Río Frío 1; no incluye otras plantas ni otros reportes.
+\item La aplicación se desarrollará y validará como prototipo funcional dentro del tiempo académico del trabajo de grado.
+\item La notificación externa de alarmas (correo, mensajes o llamadas) queda por fuera del alcance.
+\end{itemize}
+
+\textbf{Supuestos}\nopagebreak
+
+\begin{itemize}[itemsep=3pt,topsep=2pt]
+\item La planta dispone de conexión a internet en el puesto del operador, y el ingeniero encargado cuenta con un dispositivo con navegador.
+\item La PCH facilitará la plantilla vigente, ejemplos de registros históricos y los límites operativos de las variables que se usarán para las reglas de validación.
+\item La PCH autorizará el uso de sus datos de operación con fines académicos, bajo acuerdos de confidencialidad y de propiedad intelectual.
+\item El operador de turno y el ingeniero encargado estarán disponibles para participar en el levantamiento de requisitos y en las pruebas.
+\item Se toma como referencia de buenas prácticas la guía IEEE Std 1249 [9], sin pretender el cumplimiento formal de esta.
+\end{itemize}
+
+\subsubsection{Resultados esperados}
+
+{\tsB
+\begin{longtable}{|p{0.847cm}|p{1.200cm}|p{5.323cm}|p{4.727cm}|p{2.435cm}|}
+\caption{Resultados esperados, TRL y tipología Minciencias}\\
+\hline
+\rowcolor{hdr} \textbf{N.º} & \textbf{Obj.} & \textbf{Resultado} & \textbf{Tipología (referencia Minciencias)} & \textbf{TRL} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{hdr} \textbf{N.º} & \textbf{Obj.} & \textbf{Resultado} & \textbf{Tipología (referencia Minciencias)} & \textbf{TRL} \\ \hline
+\endhead
+R1 & OE1 & Especificación de requisitos, modelo de datos y reglas de validación. & Documento técnico asociado al software. & TRL 2 \\ \hline
+R2 & OE2 & Prototipo funcional con formulario de captura, dashboard y reporte diario automático. & Desarrollo tecnológico e innovación: software. & TRL 3--4 \\ \hline
+R3 & OE3 & Informe de validación con datos históricos y usuarios de la PCH. & Software validado en entorno pertinente. & TRL 5 \\ \hline
+R4 & OE1--3 & Documento final y sustentación del trabajo de grado. & Formación de recurso humano: trabajo de grado de pregrado. & -- \\ \hline
+\end{longtable}
+}
+
+\subsubsection{Marco lógico de la propuesta}
+
+{\tsB
+\begin{longtable}{|p{1.905cm}|p{4.022cm}|p{3.316cm}|p{2.678cm}|p{2.611cm}|}
+\caption{Matriz de marco lógico}\\
+\hline
+\rowcolor{hdr} \textbf{Nivel} & \textbf{Resumen narrativo} & \textbf{Indicadores} & \textbf{Medios de verificación} & \textbf{Supuestos} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{hdr} \textbf{Nivel} & \textbf{Resumen narrativo} & \textbf{Indicadores} & \textbf{Medios de verificación} & \textbf{Supuestos} \\ \hline
+\endhead
+Fin & Mejorar la oportunidad y la confiabilidad de la información de operación de la PCH Río Frío 1. & El ingeniero consulta el estado de la planta sin depender de llamadas. & Entrevista de cierre con el ingeniero. & La PCH adopta la herramienta tras el trabajo de grado. \\ \hline
+Propósito & Contar con un prototipo web que digitalice la bitácora horaria, permita la supervisión remota en tiempo real. & Prototipo validado (TRL 5) que cubre el 100~\% de las variables. & Informe de validación y demostración. & Hay internet en el puesto del operador. \\ \hline
+Componente 1 & Requisitos, modelo de datos y reglas de validación (OE1). & Documento aprobado. & Acta de aprobación. & La PCH entrega plantilla y límites. \\ \hline
+Componente 2 & Módulos de captura, dashboard y reporte (OE2). & Visualización en máximo 5 s; reporte a las 00:00 sin intervención. & Pruebas funcionales y repositorio de código. & Las tecnologías elegidas están disponibles. \\ \hline
+Componente 3 & Validación con datos y usuarios (OE3). & Coincidencia con el cálculo manual en al menos 7 días. & Informe y acta de aceptación. & Operador e ingeniero disponibles. \\ \hline
+Actividades & Ver el programa de hitos (sección 6). & Horas ejecutadas frente a las planeadas. & Tablero Kanban y actas de reunión. & Presupuesto de la sección 7. \\ \hline
+\end{longtable}
+}
+
+% =========================== 5. METODOLOGÍAS ===========================
+\section{Metodologías}
+
+\subsection{Metodología de investigación (TRL)}
+
+Se trata de una investigación aplicada con enfoque de desarrollo tecnológico, cuyo avance se mide con los niveles de madurez tecnológica (TRL) definidos en la norma ISO 16290 [18]. La Tabla 6 relaciona cada fase con un nivel.
+
+{\tsB
+\begin{longtable}{|p{1.729cm}|p{3.316cm}|p{7.440cm}|p{2.258cm}|}
+\caption{Fases del proyecto según el nivel de madurez tecnológica}\\
+\hline
+\rowcolor{hdr} \textbf{Fase} & \textbf{TRL} & \textbf{Actividades} & \textbf{Objetivo} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{hdr} \textbf{Fase} & \textbf{TRL} & \textbf{Actividades} & \textbf{Objetivo} \\ \hline
+\endhead
+F1 & TRL 2: formulación del concepto tecnológico & Levantamiento de requisitos, modelo de datos, reglas de validación y diseño de la arquitectura. & OE1 \\ \hline
+F2 & TRL 3: prueba experimental del concepto & Prototipo mínimo del flujo captura, almacenamiento y visualización con datos de ejemplo. & OE2 \\ \hline
+F3 & TRL 4: validación en laboratorio & Prototipo integrado (formulario, dashboard y reporte) probado en ambiente de pruebas con el histórico de la plantilla cargado. & OE2--OE3 \\ \hline
+F4 & TRL 5: validación en entorno pertinente & Pruebas con el operador y el ingeniero encargado, con registros reales de la PCH. & OE3 \\ \hline
+\end{longtable}
+}
+
+\subsection{Metodología de desarrollo de software}
+
+Se compararon tres metodologías comunes en la literatura de ingeniería de software [19]: cascada, programación extrema (XP) y Scrum [20]. Los criterios y sus pesos reflejan las condiciones del proyecto: un equipo de una persona, usuarios que deben retroalimentar el producto y un documento académico que exige trazabilidad. Cada metodología se calificó de 1 (bajo ajuste) a 5 (alto ajuste); la valoración es preliminar y se confirmará con el director en el taller.
+
+{\tsB
+\begin{longtable}{|p{6.029cm}|p{1.729cm}|p{2.258cm}|p{2.258cm}|p{2.258cm}|}
+\caption{Comparación ponderada de metodologías de desarrollo}\\
+\hline
+\rowcolor{hdr} \textbf{Criterio} & \textbf{Peso} & \textbf{Cascada} & \textbf{XP} & \textbf{Scrum} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{hdr} \textbf{Criterio} & \textbf{Peso} & \textbf{Cascada} & \textbf{XP} & \textbf{Scrum} \\ \hline
+\endhead
+Adaptación a un equipo unipersonal & 20~\% & 4 & 2 & 3 \\ \hline
+Retroalimentación frecuente de operador e ingeniero & 25~\% & 2 & 5 & 5 \\ \hline
+Gestión de cambios en los requisitos & 15~\% & 1 & 5 & 5 \\ \hline
+Documentación exigida por la academia & 15~\% & 5 & 2 & 3 \\ \hline
+Entregas tempranas y gestión del riesgo & 15~\% & 2 & 4 & 5 \\ \hline
+Curva de aprendizaje y carga de gestión & 10~\% & 4 & 2 & 3 \\ \hline
+\textbf{Puntaje ponderado} & \textbf{100~\%} & \textbf{2,90} & \textbf{3,50} & \textbf{4,10} \\ \hline
+\end{longtable}
+}
+
+Se prioriza \textbf{Scrum adaptado} a un equipo de una persona: sprints de dos semanas (ocho en total) con revisión al final de cada uno. El ingeniero encargado actúa como representante del producto para priorizar y validar; la autora desarrolla; el director asesora. El backlog se deriva de los requisitos del objetivo específico 1 y la documentación se produce de forma incremental, para atender el menor puntaje de Scrum en ese criterio.
+
+\subsection{Metodología de gestión de actividades}
+
+Entre Scrum, Kanban y Lean, se elige \textbf{Kanban} [21] para gestionar el flujo diario de actividades, combinado con la cadencia de sprints de la sección anterior. Scrum aporta eventos y roles que exceden las necesidades de un equipo de una persona; Lean aporta principios (eliminar desperdicio) que Kanban ya materializa con límites de trabajo en curso. El tablero tendrá las columnas “Por hacer”, “En progreso”, “En pruebas” y “Hecho”, con un máximo de dos tareas en progreso, y se revisará en una reunión semanal con el director.
+
+\subsection{Metodología ETL para la carga del histórico}
+
+Para probar la aplicación con datos reales se cargará el histórico de la plantilla mediante un proceso ETL simple: \textbf{extraer} las hojas diarias de los archivos de Excel; \textbf{transformar} (normalizar nombres de variables, horas y unidades, tratar celdas vacías y aplicar las reglas de validación); y \textbf{cargar} los registros en la base de datos de pruebas. Cada carga se controlará con conteos de filas y con la reconciliación de totales frente al archivo de origen.
+
+\subsection{Metodología de validación y pruebas}
+
+La validación combinará pruebas funcionales por módulo, pruebas de las reglas de validación con valores límite, una prueba de latencia entre el guardado y la visualización, la comparación del reporte automático con el cálculo manual de la plantilla y una prueba de aceptación con el operador y el ingeniero encargado.
+
+% =========================== 6. HITOS ===========================
+\section{Programa de hitos}
+
+El desarrollo se planea en 32 semanas contadas desde la aprobación de la propuesta y avance de 2 en 2. La Tabla 10 presenta las actividades, agrupadas por objetivo específico, y los cinco hitos de control.
+
+{\fontsize{7}{9}\selectfont
+\setlength{\tabcolsep}{1.5pt}
+\begin{longtable}{|p{5.21cm}|*{16}{>{\centering\arraybackslash}p{0.536cm}|}}
+\caption{Cronograma de actividades e hitos (semanas)}\\
+\hline
+\rowcolor[HTML]{D9E2F3} {\fontsize{9}{11}\selectfont\textbf{Actividad}} & \textbf{2} & \textbf{4} & \textbf{6} & \textbf{8} & \textbf{10} & \textbf{12} & \textbf{14} & \textbf{16} & \textbf{18} & \textbf{20} & \textbf{22} & \textbf{24} & \textbf{26} & \textbf{28} & \textbf{30} & \textbf{32} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[HTML]{D9E2F3} {\fontsize{9}{11}\selectfont\textbf{Actividad}} & \textbf{2} & \textbf{4} & \textbf{6} & \textbf{8} & \textbf{10} & \textbf{12} & \textbf{14} & \textbf{16} & \textbf{18} & \textbf{20} & \textbf{22} & \textbf{24} & \textbf{26} & \textbf{28} & \textbf{30} & \textbf{32} \\ \hline
+\endhead
+{\fontsize{9}{11}\selectfont OE1. A1.1 Levantamiento de requisitos} & \g & \g &  &  &  &  &  &  &  &  &  &  &  &  &  &  \\ \hline
+{\fontsize{9}{11}\selectfont OE1. A1.2 Modelo de datos y reglas de validación} &  & \g & \g &  &  &  &  &  &  &  &  &  &  &  &  &  \\ \hline
+{\fontsize{9}{11}\selectfont OE1. A1.3 Diseño de arquitectura y prototipos de interfaz} &  &  & \g & \g &  &  &  &  &  &  &  &  &  &  &  &  \\ \hline
+{\fontsize{9}{11}\selectfont OE2. A2.1 Base de datos, autenticación y roles} &  &  &  & \g & \g & \g &  &  &  &  &  &  &  &  &  &  \\ \hline
+{\fontsize{9}{11}\selectfont OE2. A2.2 Formulario de captura validada} &  &  &  &  & \g & \g & \g & \g &  &  &  &  &  &  &  &  \\ \hline
+{\fontsize{9}{11}\selectfont OE2. A2.3 Dashboard en tiempo real, histórico y gráficas} &  &  &  &  &  &  &  & \g & \g & \g & \g &  &  &  &  &  \\ \hline
+{\fontsize{9}{11}\selectfont OE2. A2.4 Reporte diario automático} &  &  &  &  &  &  &  &  &  & \g & \g & \g &  &  &  &  \\ \hline
+{\fontsize{9}{11}\selectfont OE3. A3.1 Carga del histórico (ETL) y pruebas con datos} &  &  &  &  &  &  &  &  &  &  & \g & \g & \g &  &  &  \\ \hline
+{\fontsize{9}{11}\selectfont OE3. A3.2 Pruebas de aceptación y ajustes} &  &  &  &  &  &  &  &  &  &  &  &  & \g & \g & \g &  \\ \hline
+{\fontsize{9}{11}\selectfont OE3. A3.3 Documento final y sustentación} &  &  &  &  &  &  &  &  &  &  &  &  &  & \g & \g & \g \\ \hline
+\rowcolor[HTML]{F2F2F2} {\fontsize{9}{11}\selectfont\textbf{Hitos de control}} &  &  &  & \textbf{H1} &  &  &  & \textbf{H2} &  &  &  & \textbf{H3} &  &  & \textbf{H4} & \textbf{H5} \\ \hline
+\end{longtable}
+}
+
+{\tsB
+\begin{longtable}{|p{1.376cm}|p{1.553cm}|p{12.026cm}|}
+\hline
+\rowcolor{hdr} \textbf{Hito} & \textbf{Semana} & \textbf{Entregable de control} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{hdr} \textbf{Hito} & \textbf{Semana} & \textbf{Entregable de control} \\ \hline
+\endhead
+H1 & 8 & Requisitos, modelo de datos, reglas de validación y diseño aprobados (OE1). \\ \hline
+H2 & 16 & Captura funcionando: formulario validado y base de datos operativa. \\ \hline
+H3 & 24 & Dashboard y reporte diario automático integrados (OE2). \\ \hline
+H4 & 30 & Validación con datos históricos y usuarios completada (OE3). \\ \hline
+H5 & 32 & Entrega del documento final y sustentación. \\ \hline
+\end{longtable}
+}
+
+% =========================== 7. PRESUPUESTO ===========================
+\section{Presupuesto}
+
+Las horas se estimaron con la normativa pedida por el programa. El Decreto 1295 de 2010 define el crédito académico como 48 horas de trabajo del estudiante, entre acompañamiento directo e independiente [22]. Se asume que el trabajo de grado tiene \textbf{6 créditos}, de modo que la dedicación de la autora es de 6 $\times$ 48 = \textbf{288 horas} (si el plan de estudios fija otro valor, las horas se recalculan en proporción). La Resolución 022 de 2001 del Consejo Superior establece para la dirección de un trabajo de grado de pregrado una dedicación de \textbf{22 horas por semestre y por estudiante} [23]. Las 288 horas se distribuyen así: 60 en el objetivo 1 (A1.1: 20, A1.2: 24 y A1.3: 16), 160 en el objetivo 2 (A2.1: 28, A2.2: 40, A2.3: 56 y A2.4: 36) y 68 en el objetivo 3 (A3.1: 20, A3.2: 24 y A3.3: 24).
+
+{\tsB
+\begin{longtable}{|p{3.493cm}|p{3.912cm}|p{1.553cm}|p{2.787cm}|p{2.787cm}|}
+\caption{Presupuesto del proyecto (pesos colombianos)}\\
+\hline
+\rowcolor{hdr} \textbf{Rubro} & \textbf{Detalle} & \textbf{Cantidad} & \textbf{Valor unitario} & \textbf{Total} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{hdr} \textbf{Rubro} & \textbf{Detalle} & \textbf{Cantidad} & \textbf{Valor unitario} & \textbf{Total} \\ \hline
+\endhead
+Autora & Dedicación (horas) & 288 & \$ 20.000 & \$ 5.760.000 \\ \hline
+Director & Asesoría directa (horas) & 22 & \$ 60.000 & \$ 1.320.000 \\ \hline
+PCH (en especie) & Operador e ingeniero: levantamiento y pruebas (horas) & 16 & \$ 25.000 & \$ 400.000 \\ \hline
+Servidor en la nube & Hospedaje, 4 meses & 4 & \$ 80.000 & \$ 320.000 \\ \hline
+Dominio y certificado & Un año & 1 & \$ 60.000 & \$ 60.000 \\ \hline
+Conectividad & Internet, 4 meses & 4 & \$ 90.000 & \$ 360.000 \\ \hline
+Licencias de software & Herramientas de código abierto & -- & \$ 0 & \$ 0 \\ \hline
+\textbf{Subtotal} & & & & \textbf{\$ 8.220.000} \\ \hline
+Imprevistos & 10~\% del subtotal & & & \$ 822.000 \\ \hline
+\textbf{Total} & & & & \textbf{\$ 9.042.000} \\ \hline
+\end{longtable}
+}
+
+{\tsB
+\begin{longtable}{|p{7.440cm}|p{3.845cm}|p{3.669cm}|}
+\caption{Distribución del presupuesto por fuente}\\
+\hline
+\rowcolor{hdr} \textbf{Fuente} & \textbf{Aporte} & \textbf{Valor} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{hdr} \textbf{Fuente} & \textbf{Aporte} & \textbf{Valor} \\ \hline
+\endhead
+Autora (horas, recursos técnicos e imprevistos) & Dinero y especie & \$ 7.322.000 \\ \hline
+Universidad del Valle (asesoría del director) & Especie & \$ 1.320.000 \\ \hline
+PCH Río Frío 1 (tiempo del operador y del ingeniero) & Especie & \$ 400.000 \\ \hline
+\textbf{Total} & & \textbf{\$ 9.042.000} \\ \hline
+\end{longtable}
+}
+
+No se solicita financiación externa. El rubro de licencias es cero porque se priorizarán herramientas de código abierto.
+
+% =========================== 8. IMPACTO AMBIENTAL ===========================
+\section{Impacto ambiental de la propuesta}
+
+Se presenta una valoración preliminar, de carácter opcional; si el director lo solicita, se diligenciará la plantilla institucional entregada en el seminario.
+
+{\tsB
+\begin{longtable}{|p{3.669cm}|p{5.609cm}|p{5.676cm}|}
+\caption{Valoración preliminar del impacto ambiental}\\
+\hline
+\rowcolor{hdr} \textbf{Aspecto} & \textbf{Impacto} & \textbf{Medida} \\ \hline
+\endfirsthead
+\hline
+\rowcolor{hdr} \textbf{Aspecto} & \textbf{Impacto} & \textbf{Medida} \\ \hline
+\endhead
+Desplazamientos y llamadas & Positivo: el ingeniero consulta el estado de la planta de forma remota y se reducen comunicaciones y desplazamientos innecesarios. & Promover el uso del dashboard como canal principal de consulta. \\ \hline
+Consumo energético & Bajo y negativo: el servidor en la nube consume energía. & Dimensionar el servidor según la carga real y apagar los entornos de pruebas cuando no se usen. \\ \hline
+Residuos y equipos & Sin impacto adicional: no se adquiere hardware ni se intervienen equipos de la planta. & Reutilizar los equipos existentes. \\ \hline
+\end{longtable}
+}
+
+% =========================== 9. REFERENCIAS ===========================
+\section{Referencias bibliográficas}
+
+\selectlanguage{english}
+\raggedright
+\linespread{1.05}\selectfont
+\begin{list}{}{\setlength{\leftmargin}{1cm}\setlength{\itemindent}{-1cm}\setlength{\labelwidth}{0pt}\setlength{\labelsep}{0pt}\setlength{\itemsep}{5pt}\setlength{\topsep}{0pt}\setlength{\parsep}{0pt}}
+\item[] [1] T. Cao, S. Gao, X. Shi, L. Mo, B. Zhang, and J. Zhu, “Core technologies for hydropower digitalization within the Energy Internet framework: A mini-review,” Front. Water, vol. 7, 2025, Art. no. 1681345, doi: 10.3389/frwa.2025.1681345.
+\item[] [2] P. Bouzinis et al., “D-HYDROFLEX: An architectural framework for digitalization, flexibility and sustainability on hydro power plants,” in Proc. 21st Int. Conf. Distrib. Comput. Smart Syst. Internet Things (DCOSS-IoT), Jun. 2025, pp. 413--419.
+\item[] [3] XM S.A. E.S.P., “La administración del MEM y la operación del SIN: Informe anual 2025,” XM, Medellín, Colombia, 2026. Accessed: Dec. 15, 2026. [Online]. Available: \url{https://www.xm.com.co/sites/default/files/documents/Informe%20operaci%C3%B3n%20y%20mercado%20XM%202025.pdf}
+\item[] [4] J. D. Beleño León, “Metodología para determinar ubicación y potencial de pequeñas centrales hidroeléctricas del tipo filo de agua con potencias menores de 20 MW, utilizando sistemas de información geográfica,” Rev. CINTEX, vol. 19, 2014. [Online]. Available: \url{https://revistas.pascualbravo.edu.co/index.php/cintex/article/download/41/43/125}
+\item[] [5] R. R. Panko, “What we don’t know about spreadsheet errors today: The facts, why we don’t believe them, and what we need to do,” in Proc. EuSpRIG 2015 Conf. “Spreadsheet Risk Management,” 2015, arXiv:1602.02601. Accessed: Dec. 4, 2026. [Online]. Available: \url{https://arxiv.org/abs/1602.02601}
+\item[] [6] A. Chanekar, “Digitalization of operational log books at GMR Warora,” presented at the 20th CII Power Plant Summit, Hyderabad, India, Sep. 10--11, 2024. Accessed: Nov. 9, 2026. [Online]. Available: \url{https://energy.greenbusinesscentre.com/mv/powerplantsummit/presentations/2024/7.3%20Digitalization%20of%20Operational%20Log%20Books%20at%20GMR%20Warora%20-R2.pdf}
+\item[] [7] Mechanical Vibration --- Measurement and Evaluation of Machine Vibration --- Part 5: Machine Sets in Hydraulic Power Generating and Pump-Storage Plants, ISO Standard 20816-5, 2018.
+\item[] [8] United Nations, “Transforming our world: The 2030 Agenda for Sustainable Development,” U.N. Gen. Assembly, Resolution A/RES/70/1, Sep. 2015.
+\item[] [9] Guide for Computer-Based Control for Hydroelectric Power Plant Automation, IEEE Standard 1249-2013 (IEC 62270), 2013.
+\item[] [10] I. Fette and A. Melnikov, “The WebSocket protocol,” Internet Eng. Task Force, RFC 6455, Dec. 2011. Accessed: Nov. 9, 2026. [Online]. Available: \url{https://www.rfc-editor.org/info/rfc6455}
+\item[] [11] E. M. Goldratt and J. Cox, The Goal: A Process of Ongoing Improvement, 30th Anniversary ed. Great Barrington, MA, USA: North River Press, 2014.
+\item[] [12] Software Engineering --- Software Product Quality Requirements and Evaluation (SQuaRE) --- Data Quality Model, ISO/IEC Standard 25012, 2008.
+\item[] [13] T. A. F. Tengku Azlan Shah, A. M. Markom, and Y. Yusof, “Small-scale river flow hydropower: Design, IoT monitoring, and field validation,” J. Smart Sci. Technol., vol. 6, no. 1, pp. 25--36, 2026, doi: 10.24191/jsst.v6i1.138.
+\item[] [14] J. A. Villacob Blanco, R. A. Loaiza Marín, and J. A. Jaramillo Castañeda, “Desarrollo de un sistema de monitoreo del nivel de agua para tanque de carga de la Central Hidroeléctrica Yeguas, utilizando sensores ultrasónicos, para generar señales de alerta tempranas que ayuden a mejorar la eficiencia de generación eléctrica,” Trabajo de grado, Fac. Ing., Inst. Tecnol. Metropolitano, Medellín, Colombia, 2024. [Online]. Available: \url{https://repositorio.itm.edu.co/bitstreams/1fb96905-6dba-4374-8c5c-73cc5687df40/download}
+\item[] [15] “Digital logbooks enable Calpine to centrally monitor 12 remote sites,” Hexagon. Accessed: Dec. 3, 2026. [Online]. Available: \url{https://aliresources.hexagon.com/articles-blogs/digital-logbooks-enable-calpine-to-centrally-monitor-12-remote-sites}
+\item[] [16] “Voith and digital specialist Ray Sono launch digital service product for station management in the small hydropower sector,” Voith, Press release, Jun. 13, 2022. Accessed: Dec. 3, 2026. [Online]. Available: \url{https://voith.com/corp-en/news-room/press-releases/2022-06-13_vh_voith-and-digital-specialist-ray-sono-launch-digital-service-product.html}
+\item[] [17] M. P. Pham and T. D. Pham, “Real-time data monitoring and decision support system: Empowering informed decisions with live data insights,” B.Eng. thesis, Degree Program Inf. Technol., Oulu Univ. Appl. Sci., Oulu, Finland, 2024. [Online]. Available: \url{https://urn.fi/URN:NBN:fi:amk-202404267963}
+\item[] [18] Space Systems --- Definition of the Technology Readiness Levels (TRLs) and Their Criteria of Assessment, ISO Standard 16290, 2013.
+\item[] [19] H. Washizaki, Ed., Guide to the Software Engineering Body of Knowledge (SWEBOK Guide), Version 4.0. Los Alamitos, CA, USA: IEEE Comput. Soc., 2024.
+\item[] [20] K. Schwaber and J. Sutherland, “The Scrum Guide,” Nov. 2020. Accessed: Dec. 3, 2026. [Online]. Available: \url{https://scrumguides.org}
+\item[] [21] Y. Prins and D. Vacanti, “The Kanban Guide for Scrum Teams,” Scrum.org, Jan. 2021. Accessed: Dec. 3, 2026. [Online]. Available: \url{https://www.scrum.org/resources/kanban-guide-scrum-teams}
+\item[] [22] Ministerio de Educación Nacional, “Decreto 1295 de 2010, por el cual se reglamenta el registro calificado de que trata la Ley 1188 de 2008 y la oferta y desarrollo de programas académicos de educación superior,” Bogotá, Colombia, Apr. 20, 2010.
+\item[] [23] Universidad del Valle, Consejo Superior, “Resolución No. 022: Por la cual se definen criterios, políticas y mecanismos de asignación académica en la Universidad del Valle,” Cali, Colombia, May 8, 2001. [Online]. Available: \url{https://proxse26.univalle.edu.co/022/CS-022.pdf}
+\item[] [24] J. Porras Aguirre, A. M. Sosa Pintle, V. Martínez Ramírez, S. Martínez Rabanales, and J. I. Islas Vázquez, “Modelo de desarrollo de soluciones escalables basado en arquitectura full stack y gestión híbrida,” IPSUMTEC, vol. 8, no. 2, pp. 138--147, Jul.--Dec. 2025, doi: 10.61117/ipsumtec.v8i2.425.
+\item[] [25] V. Lasso Mantilla, “Implementación de un sistema digital para el monitoreo en tiempo real de la trazabilidad en el área de calidad de La Fazenda,” Trabajo de grado, Esc. Ing. Quím., Univ. Ind. de Santander, Bucaramanga, Colombia, 2025. Accessed: Dec. 15, 2026. [Online]. Available: \url{https://noesis.uis.edu.co/handle/20.500.14071/46719}
+\item[] [26] S. Canella and O. Carletto, “The electronic logbook for LNL accelerators,” in Proc. 13th Int. Conf. Accel. Large Exp. Control Syst. (ICALEPCS), Grenoble, France, 2011, pp. 260--262, Paper MOPMN012. Accessed: Dec. 15, 2026. [Online]. Available: \url{https://accelconf.web.cern.ch/ICALEPCS2011/papers/mopmn012.pdf}
+\item[] [27] A. Uchiyama, M. Komiyama, and N. Fukunishi, “Implementation of web-based operational log system at RIBF,” in Proc. 16th Int. Conf. Accel. Large Exp. Control Syst. (ICALEPCS), Barcelona, Spain, 2017, pp. 1073--1077, doi: 10.18429/JACoW-ICALEPCS2017-THAPL01.
+\end{list}
+
+\end{document}
